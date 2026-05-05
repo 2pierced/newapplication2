@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BR:RP DOM Staff Application</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background: #0a1628;
+  }
+
+  /* === BEACH SCENE BACKGROUND === */
+  #beach-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  /* Sky gradient */
+  .sky {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg,
+      #0d1b3e 0%,
+      #1a3560 20%,
+      #2a5298 45%,
+      #3d7cc9 60%,
+      #7fb3e8 75%,
+      #b8d9f5 88%,
+      #d4eaf8 100%
+    );
+  }
+
+  /* Sun */
+  .sun {
+    position: absolute;
+    top: 12%;
+    right: 18%;
+    width: 80px;
+    height: 80px;
+    background: radial-gradient(circle, #fff9c4 0%, #ffdc6e 40%, #f9a825 70%, transparent 100%);
+    border-radius: 50%;
+    box-shadow: 0 0 60px 30px rgba(255, 220, 80, 0.3), 0 0 120px 60px rgba(255, 200, 50, 0.1);
+    animation: sunPulse 4s ease-in-out infinite;
+  }
+  @keyframes sunPulse {
+    0%,100%{box-shadow:0 0 60px 30px rgba(255,220,80,0.3),0 0 120px 60px rgba(255,200,50,0.1)}
+    50%{box-shadow:0 0 80px 40px rgba(255,220,80,0.4),0 0 160px 80px rgba(255,200,50,0.15)}
+  }
+
+  /* Sun rays */
+  .sun-rays {
+    position: absolute;
+    top: 0%; right: 10%;
+    width: 400px; height: 500px;
+    background: conic-gradient(from 200deg at 60% 15%,
+      transparent 0deg,
+      rgba(255,230,100,0.06) 5deg,
+      transparent 10deg,
+      rgba(255,230,100,0.04) 15deg,
+      transparent 20deg,
+      rgba(255,230,100,0.06) 25deg,
+      transparent 30deg,
+      rgba(255,230,100,0.03) 35deg,
+      transparent 40deg
+    );
+    pointer-events: none;
+  }
+
+  /* Clouds */
+  .clouds { position: absolute; top: 0; left: 0; right: 0; height: 50%; pointer-events: none; }
+  .cloud {
+    position: absolute;
+    background: rgba(255,255,255,0.75);
+    border-radius: 50px;
+    animation: cloudDrift linear infinite;
+  }
+  .cloud::before,.cloud::after {
+    content:'';position:absolute;background:rgba(255,255,255,0.75);border-radius:50%;
+  }
+  .cloud-1{width:120px;height:30px;top:8%;left:-140px;animation-duration:60s;animation-delay:-15s;}
+  .cloud-1::before{width:70px;height:50px;top:-25px;left:15px;}
+  .cloud-1::after{width:50px;height:40px;top:-18px;left:55px;}
+  .cloud-2{width:80px;height:20px;top:15%;left:-100px;animation-duration:80s;animation-delay:-40s;opacity:0.5;}
+  .cloud-2::before{width:50px;height:35px;top:-18px;left:10px;}
+  .cloud-2::after{width:35px;height:28px;top:-12px;left:38px;}
+  .cloud-3{width:150px;height:35px;top:5%;left:-180px;animation-duration:95s;animation-delay:-60s;opacity:0.6;}
+  .cloud-3::before{width:90px;height:60px;top:-30px;left:20px;}
+  .cloud-3::after{width:65px;height:50px;top:-22px;left:70px;}
+  @keyframes cloudDrift{from{transform:translateX(0)}to{transform:translateX(calc(100vw + 200px))}}
+
+  /* Ocean */
+  .ocean {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 45%;
+    background: linear-gradient(180deg,
+      #1565c0 0%,
+      #1976d2 15%,
+      #0d47a1 35%,
+      #0a3880 60%,
+      #062060 100%
+    );
+    overflow: hidden;
+  }
+
+  /* Ocean shimmer */
+  .ocean-shimmer {
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0px,
+      transparent 60px,
+      rgba(255,255,255,0.03) 60px,
+      rgba(255,255,255,0.03) 62px
+    );
+    animation: shimmer 8s linear infinite;
+  }
+  @keyframes shimmer{from{transform:translateX(0)}to{transform:translateX(62px)}}
+
+  /* Waves */
+  .wave-wrap { position: absolute; top: 0; left: 0; right: 0; height: 100%; overflow: hidden; }
+  .wave {
+    position: absolute;
+    left: -50%;
+    width: 200%;
+    border-radius: 43%;
+    animation: waveRoll linear infinite;
+  }
+  .wave-1{top:-20px;height:60px;background:rgba(100,181,246,0.25);animation-duration:7s;}
+  .wave-2{top:-10px;height:50px;background:rgba(129,212,250,0.15);animation-duration:10s;animation-delay:-3s;}
+  .wave-3{top:10px;height:70px;background:rgba(30,136,229,0.2);animation-duration:13s;animation-delay:-5s;}
+  @keyframes waveRoll{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+  /* Beach sand */
+  .sand {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 22%;
+    background: linear-gradient(180deg, #e8d5a3 0%, #d4b483 40%, #c8a870 100%);
+  }
+  .sand::before {
+    content:'';
+    position:absolute;
+    top: 0; left: 0; right: 0; height: 6px;
+    background: linear-gradient(90deg,
+      rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 30%,
+      rgba(255,255,255,0.5) 60%, rgba(255,255,255,0.2) 100%
+    );
+    border-radius: 4px;
+  }
+
+  /* Palm trees */
+  .palm { position: absolute; bottom: 20%; pointer-events: none; }
+  .palm-trunk {
+    width: 12px;
+    background: linear-gradient(180deg, #8d6e63, #6d4c41);
+    border-radius: 6px 6px 3px 3px;
+    transform-origin: bottom center;
+  }
+  .palm-left { left: 3%; }
+  .palm-left .palm-trunk { height: 120px; transform: rotate(-8deg); }
+  .palm-right { right: 5%; }
+  .palm-right .palm-trunk { height: 100px; transform: rotate(10deg); }
+  .palm-leaf {
+    position: absolute;
+    top: -5px;
+    width: 60px; height: 20px;
+    background: linear-gradient(90deg, #2e7d32, #388e3c);
+    border-radius: 0 50% 50% 0;
+    transform-origin: 0 50%;
+  }
+  .palm-left .palm-leaf:nth-child(1){transform:rotate(-40deg) translateX(-5px);}
+  .palm-left .palm-leaf:nth-child(2){transform:rotate(-10deg);}
+  .palm-left .palm-leaf:nth-child(3){transform:rotate(30deg);}
+  .palm-left .palm-leaf:nth-child(4){transform:rotate(60deg) scaleY(-1);}
+  .palm-right .palm-leaf:nth-child(1){transform:rotate(-60deg) scaleX(-1);}
+  .palm-right .palm-leaf:nth-child(2){transform:rotate(-20deg) scaleX(-1);}
+  .palm-right .palm-leaf:nth-child(3){transform:rotate(20deg) scaleX(-1);}
+  .palm-right .palm-leaf:nth-child(4){transform:rotate(55deg) scaleX(-1) scaleY(-1);}
+
+  /* Horizon glow reflection */
+  .horizon-glow {
+    position: absolute;
+    bottom: 44%;
+    left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255,220,120,0.5) 30%, rgba(255,240,180,0.8) 50%, rgba(255,220,120,0.5) 70%, transparent 100%);
+  }
+  .sun-reflection {
+    position: absolute;
+    top: 0; right: 18%;
+    width: 120px;
+    background: linear-gradient(180deg, rgba(255,230,100,0.4) 0%, rgba(255,210,80,0.1) 60%, transparent 100%);
+    transform: scaleY(2.5);
+    animation: reflectShimmer 3s ease-in-out infinite;
+  }
+  @keyframes reflectShimmer{0%,100%{opacity:0.7;width:80px}50%{opacity:1;width:120px}}
+
+  /* === BUBBLES === */
+  #bubbles { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
+  .bubble {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%,
+      rgba(255,255,255,0.7) 0%,
+      rgba(150,220,255,0.3) 30%,
+      rgba(100,180,255,0.1) 60%,
+      transparent 100%
+    );
+    border: 1px solid rgba(255,255,255,0.4);
+    animation: bubbleFloat linear infinite;
+    backdrop-filter: blur(1px);
+  }
+  .bubble::after {
+    content: '';
+    position: absolute;
+    top: 15%; left: 20%;
+    width: 30%; height: 20%;
+    background: rgba(255,255,255,0.6);
+    border-radius: 50%;
+    transform: rotate(-30deg);
+  }
+  @keyframes bubbleFloat {
+    0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+    10% { opacity: 0.8; }
+    85% { opacity: 0.6; }
+    100% { transform: translateY(-100vh) translateX(var(--drift)) scale(var(--end-scale)); opacity: 0; }
+  }
+
+  /* === LAYOUT === */
+  .wrap { position: relative; z-index: 2; max-width: 680px; margin: 0 auto; padding: 2.5rem 1.5rem 4rem; }
+
+  /* === GLASS CARD === */
+  .glass-card {
+    background: rgba(5, 20, 50, 0.72);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    border: 1px solid rgba(100, 180, 255, 0.2);
+    border-radius: 24px;
+    padding: 2.5rem;
+    box-shadow:
+      0 8px 32px rgba(0,0,30,0.5),
+      0 2px 8px rgba(0,50,150,0.2),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+
+  /* === HEADER === */
+  .header { text-align: center; margin-bottom: 2.5rem; }
+  .logo-ring {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 72px; height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #1e88e5, #5c6bc0);
+    border: 2px solid rgba(100,200,255,0.4);
+    font-family: 'Playfair Display', serif;
+    font-size: 22px; font-weight: 700; color: #fff;
+    margin-bottom: 1rem;
+    box-shadow: 0 0 30px rgba(30,136,229,0.4);
+    position: relative;
+  }
+  .logo-ring::after {
+    content: '';
+    position: absolute; inset: -6px;
+    border-radius: 50%;
+    border: 1px solid rgba(100,200,255,0.2);
+    animation: ringPulse 3s ease-in-out infinite;
+  }
+  @keyframes ringPulse{0%,100%{transform:scale(1);opacity:0.5}50%{transform:scale(1.08);opacity:1}}
+
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px; font-weight: 700;
+    color: #fff;
+    letter-spacing: -0.02em;
+    margin-bottom: 4px;
+    text-shadow: 0 2px 20px rgba(100,180,255,0.4);
+  }
+  .header .subtitle {
+    font-size: 13px; color: rgba(150,210,255,0.8);
+    letter-spacing: 0.12em; text-transform: uppercase; font-weight: 400;
+  }
+
+  /* === PROGRESS === */
+  .prog-wrap { margin-bottom: 2rem; }
+  .prog-labels { display: flex; justify-content: space-between; margin-bottom: 10px; }
+  .prog-label { font-size: 10px; color: rgba(120,180,255,0.4); flex: 1; text-align: center; letter-spacing: 0.06em; text-transform: uppercase; transition: color .3s; }
+  .prog-label.done { color: rgba(100,200,150,0.8); }
+  .prog-label.act { color: #7dd3fc; font-weight: 500; }
+  .prog-bar { display: flex; gap: 5px; }
+  .pip { height: 3px; flex: 1; border-radius: 2px; background: rgba(100,150,255,0.15); transition: all .4s; }
+  .pip.done { background: linear-gradient(90deg, #34d399, #10b981); }
+  .pip.act { background: linear-gradient(90deg, #60a5fa, #818cf8); box-shadow: 0 0 8px rgba(96,165,250,0.6); }
+
+  /* === SECTION HEADER === */
+  .sec {
+    font-size: 10px; font-weight: 600; text-transform: uppercase;
+    letter-spacing: 0.14em; color: #60a5fa;
+    margin: 1.75rem 0 1rem;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(96,165,250,0.2);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .sec::before { content: ''; display: inline-block; width: 3px; height: 12px; background: #60a5fa; border-radius: 2px; }
+  .sec:first-child { margin-top: 0; }
+
+  /* === FORM FIELDS === */
+  .step { display: none; } .step.active { display: block; }
+  .f { margin-bottom: 16px; }
+  .f label { font-size: 13px; color: rgba(180,220,255,0.85); display: block; margin-bottom: 6px; line-height: 1.5; font-weight: 300; }
+  .req { color: #f87171; }
+
+  .f input, .f select, .f textarea {
+    width: 100%;
+    background: rgba(10, 30, 70, 0.6);
+    border: 1px solid rgba(100,170,255,0.2);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    color: #e8f4ff;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+    transition: border .2s, box-shadow .2s, background .2s;
+  }
+  .f input::placeholder { color: rgba(120,170,220,0.35); }
+  .f input:focus, .f select:focus, .f textarea:focus {
+    border-color: rgba(96,165,250,0.6);
+    background: rgba(15, 40, 90, 0.7);
+    box-shadow: 0 0 0 3px rgba(96,165,250,0.12), 0 0 20px rgba(96,165,250,0.08);
+  }
+  .f select { cursor: pointer; }
+  .f select option { background: #0d1f4e; color: #e8f4ff; }
+  .f textarea { resize: vertical; line-height: 1.7; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+  /* === RADIO / CHECKBOX === */
+  .rg { display: flex; flex-direction: column; gap: 7px; margin-top: 6px; }
+  .rg label {
+    display: flex; align-items: flex-start; gap: 10px;
+    font-size: 13.5px; color: rgba(200,230,255,0.8);
+    cursor: pointer; line-height: 1.5;
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: all .15s;
+    font-weight: 300;
+  }
+  .rg label:hover { background: rgba(96,165,250,0.07); border-color: rgba(96,165,250,0.2); }
+  .rg input[type=radio], .rg input[type=checkbox] {
+    width: 16px; height: 16px; margin: 2px 0 0;
+    cursor: pointer; accent-color: #60a5fa; flex-shrink: 0;
+  }
+
+  /* === ERRORS === */
+  .err-box {
+    display: none; padding: 11px 15px;
+    background: rgba(248,113,113,0.12);
+    border: 1px solid rgba(248,113,113,0.4);
+    border-radius: 10px; font-size: 13px;
+    color: #fca5a5; margin-bottom: 1.2rem;
+  }
+
+  /* === NOTICE === */
+  .notice {
+    padding: 14px 16px;
+    background: rgba(30, 60, 120, 0.4);
+    border: 1px solid rgba(100,170,255,0.2);
+    border-radius: 10px; font-size: 13px;
+    color: rgba(170,210,255,0.7); line-height: 1.7; margin-top: 1rem;
+  }
+
+  /* === NAV BUTTONS === */
+  .nav { display: flex; gap: 12px; margin-top: 2rem; }
+  .btn {
+    flex: 1; padding: 13px; border-radius: 12px;
+    font-size: 14px; font-weight: 500; cursor: pointer;
+    border: none; transition: all .2s; font-family: 'DM Sans', sans-serif;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, #1e88e5, #5c6bc0);
+    color: #fff;
+    box-shadow: 0 4px 20px rgba(30,136,229,0.35);
+    border: 1px solid rgba(100,180,255,0.3);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 28px rgba(30,136,229,0.5); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { background: rgba(50,70,120,0.4); color: rgba(100,150,200,0.4); cursor: not-allowed; box-shadow: none; transform: none; }
+  .btn-secondary {
+    background: rgba(30,60,120,0.4);
+    color: rgba(150,200,255,0.8);
+    border: 1px solid rgba(100,150,255,0.2);
+  }
+  .btn-secondary:hover { background: rgba(40,80,150,0.5); }
+
+  /* === SUBMITTED === */
+  .submitted { display: none; text-align: center; padding: 2rem 0; }
+  .check-circle {
+    width: 64px; height: 64px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(52,211,153,0.2), rgba(16,185,129,0.3));
+    border: 2px solid rgba(52,211,153,0.5);
+    margin: 0 auto 1.2rem;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 30px rgba(52,211,153,0.25);
+  }
+  .submitted h2 { font-family: 'Playfair Display', serif; font-size: 22px; color: #fff; margin-bottom: 8px; }
+  .submitted p { font-size: 14px; color: rgba(150,210,255,0.75); margin-bottom: 1.5rem; }
+  .discord-preview {
+    background: rgba(10,25,60,0.7);
+    border-left: 3px solid #5865F2;
+    border-radius: 0 10px 10px 0;
+    padding: 1rem; text-align: left;
+    font-size: 12px; color: rgba(180,220,255,0.75);
+    line-height: 1.9; max-height: 300px;
+    overflow-y: auto; font-family: 'DM Mono', monospace;
+  }
+  .copy-row { display: flex; gap: 8px; margin-top: 14px; justify-content: center; }
+  .copy-row button {
+    background: rgba(30,60,120,0.5); color: rgba(150,200,255,0.9);
+    border: 1px solid rgba(100,150,255,0.25);
+    border-radius: 8px; padding: 8px 18px; font-size: 13px;
+    cursor: pointer; font-family: 'DM Sans', sans-serif; transition: all .15s;
+  }
+  .copy-row button:hover { background: rgba(50,90,160,0.6); }
+
+  /* === WAVE DIVIDER DECORATION === */
+  .wave-decor {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, rgba(96,165,250,0.4), rgba(129,140,248,0.4), transparent);
+    margin: 0 -2.5rem 1.5rem;
+    border-radius: 1px;
+  }
+
+  @media(max-width:520px){
+    .grid2{grid-template-columns:1fr}
+    .glass-card{padding:1.5rem}
+    .header h1{font-size:22px}
+  }
+</style>
+</head>
+<body>
+
+<!-- Beach Background -->
+<div id="beach-bg">
+  <div class="sky"></div>
+  <div class="sun-rays"></div>
+  <div class="sun"></div>
+  <div class="clouds">
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+    <div class="cloud cloud-3"></div>
+  </div>
+  <div class="horizon-glow"></div>
+  <div class="ocean">
+    <div class="sun-reflection"></div>
+    <div class="ocean-shimmer"></div>
+    <div class="wave-wrap">
+      <div class="wave wave-1"></div>
+      <div class="wave wave-2"></div>
+      <div class="wave wave-3"></div>
+    </div>
+  </div>
+  <div class="sand"></div>
+  <div class="palm palm-left">
+    <div class="palm-trunk">
+      <div class="palm-leaf"></div>
+      <div class="palm-leaf"></div>
+      <div class="palm-leaf"></div>
+      <div class="palm-leaf"></div>
+    </div>
+  </div>
+  <div class="palm palm-right">
+    <div class="palm-trunk">
+      <div class="palm-leaf"></div>
+      <div class="palm-leaf"></div>
+      <div class="palm-leaf"></div>
+      <div class="palm-leaf"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Bubbles Container -->
+<div id="bubbles"></div>
+
+<!-- Main Content -->
+<div class="wrap">
+  <div class="glass-card">
+
+    <!-- CLOSED BANNER (shown when management disables applications) -->
+    <div id="closed-banner" style="display:none;text-align:center;padding:2.5rem 0;">
+      <div style="font-size:56px;margin-bottom:1rem;">🔒</div>
+      <h2 style="font-family:'Playfair Display',serif;font-size:22px;color:#fff;margin-bottom:10px;">Applications Closed</h2>
+      <p style="font-size:14px;color:rgba(255,160,140,0.8);line-height:1.7;max-width:340px;margin:0 auto;">
+        Staff applications for BR:RP are not currently being accepted.<br>
+        Please check back later or contact leadership on Discord.
+      </p>
+    </div>
+
+    <!-- NORMAL FORM CONTENT -->
+    <div id="form-content">
+
+    <div class="header">
+      <div class="logo-ring">BR</div>
+      <h1>Staff Application</h1>
+      <p class="subtitle">BR:RP · Department of Moderation · Boca Raton</p>
+    </div>
+
+    <div class="wave-decor"></div>
+
+    <div class="prog-wrap">
+      <div class="prog-labels" id="prog-labels"></div>
+      <div class="prog-bar" id="prog-bar"></div>
+    </div>
+
+    <div class="err-box" id="err-box"></div>
+
+    <!-- STEP 0: Personal Info -->
+    <div class="step active" id="s0">
+      <p class="sec">Personal information</p>
+      <div class="grid2">
+        <div class="f"><label>Roblox username <span class="req">*</span></label><input type="text" id="roblox" placeholder="YourUsername123"></div>
+        <div class="f"><label>Roblox user ID <span class="req">*</span></label><input type="text" id="robloxid" placeholder="e.g. 123456789"></div>
+      </div>
+      <div class="f"><label>Discord tag <span class="req">*</span></label><input type="text" id="discord" placeholder="username or user#0000"></div>
+      <div class="grid2">
+        <div class="f"><label>Age <span class="req">*</span></label><input type="number" id="age" min="10" max="99" placeholder="e.g. 17"></div>
+        <div class="f"><label>Timezone <span class="req">*</span></label>
+          <select id="tz"><option value="">Select...</option><option>EST (UTC-5)</option><option>CST (UTC-6)</option><option>MST (UTC-7)</option><option>PST (UTC-8)</option><option>GMT (UTC+0)</option><option>CET (UTC+1)</option><option>AEST (UTC+10)</option><option>Other</option></select>
+        </div>
+      </div>
+      <div class="f"><label>Weekly availability <span class="req">*</span></label>
+        <select id="hours"><option value="">Select...</option><option>Under 5 hrs/week</option><option>5–10 hrs/week</option><option>10–20 hrs/week</option><option>20+ hrs/week</option></select>
+      </div>
+      <div class="f"><label>Most active days <span class="req">*</span></label>
+        <div class="rg">
+          <label><input type="checkbox" class="day" value="Monday"> Monday</label>
+          <label><input type="checkbox" class="day" value="Tuesday"> Tuesday</label>
+          <label><input type="checkbox" class="day" value="Wednesday"> Wednesday</label>
+          <label><input type="checkbox" class="day" value="Thursday"> Thursday</label>
+          <label><input type="checkbox" class="day" value="Friday"> Friday</label>
+          <label><input type="checkbox" class="day" value="Saturday"> Saturday</label>
+          <label><input type="checkbox" class="day" value="Sunday"> Sunday</label>
+        </div>
+      </div>
+      <div class="f"><label>Have you read the full BR:RP guidelines (sections 2.01–2.25)? <span class="req">*</span></label>
+        <div class="rg">
+          <label><input type="radio" name="readrules" value="Yes — fully"> Yes, I have read and understand them fully</label>
+          <label><input type="radio" name="readrules" value="Mostly"> I have read most of them</label>
+          <label><input type="radio" name="readrules" value="No"> No, not yet</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 1: Experience -->
+    <div class="step" id="s1">
+      <p class="sec">Experience & background</p>
+      <div class="f"><label>Have you previously held a staff or moderation role in any Roblox RP server? <span class="req">*</span></label>
+        <div class="rg">
+          <label><input type="radio" name="prevstaff" value="Yes"> Yes</label>
+          <label><input type="radio" name="prevstaff" value="No"> No</label>
+        </div>
+      </div>
+      <div class="f"><label>If yes — list each server, your role, and duration</label><textarea id="prevdetail" rows="3" placeholder="Server name | Role | Duration&#10;e.g. Miami RP | Junior Moderator | 4 months"></textarea></div>
+      <div class="f"><label>Have you ever been warned, kicked, or banned from any ER:LC server? <span class="req">*</span></label>
+        <div class="rg">
+          <label><input type="radio" name="punished" value="No"> No</label>
+          <label><input type="radio" name="punished" value="Yes — minor warning(s)"> Yes — minor warning(s)</label>
+          <label><input type="radio" name="punished" value="Yes — kick or ban"> Yes — kick or ban</label>
+        </div>
+      </div>
+      <div class="f"><label>If yes — explain what happened and what you learned</label><textarea id="punishdetail" rows="3" placeholder="Be honest. Past incidents do not automatically disqualify you."></textarea></div>
+      <div class="f"><label>How long have you been a member of BR:RP? <span class="req">*</span></label>
+        <select id="tenure"><option value="">Select...</option><option>Less than 1 week</option><option>1–2 weeks</option><option>2–4 weeks</option><option>1–3 months</option><option>3–6 months</option><option>6+ months</option></select>
+      </div>
+      <div class="f"><label>Primary in-game role(s) <span class="req">*</span></label>
+        <div class="rg">
+          <label><input type="checkbox" class="role" value="Civilian"> Civilian</label>
+          <label><input type="checkbox" class="role" value="BRPD"> Boca Raton Police Department (BRPD)</label>
+          <label><input type="checkbox" class="role" value="PBSO"> Palm Beach County Sheriff (PBSO)</label>
+          <label><input type="checkbox" class="role" value="FHP"> Florida Highway Patrol (FHP)</label>
+          <label><input type="checkbox" class="role" value="PBCFR"> Palm Beach County Fire Rescue (PBCFR)</label>
+          <label><input type="checkbox" class="role" value="FBI"> FBI</label>
+          <label><input type="checkbox" class="role" value="FWC"> FWC</label>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Motivation -->
+    <div class="step" id="s2">
+      <p class="sec">Motivation & qualities</p>
+      <div class="f"><label>Why do you want to join the BR:RP Department of Moderation? <span class="req">*</span></label><textarea id="why" rows="5" placeholder="Be specific — what motivates you to moderate this server?"></textarea></div>
+      <div class="f"><label>What qualities make you a strong DOM candidate? <span class="req">*</span></label><textarea id="qualities" rows="4" placeholder="e.g. patience, fairness, knowledge of the rules, conflict resolution..."></textarea></div>
+      <div class="f"><label>How do you handle a situation where you personally disagree with a rule you are asked to enforce? <span class="req">*</span></label><textarea id="disagree" rows="4" placeholder="Describe your approach..."></textarea></div>
+      <div class="f"><label>Describe a time you resolved a conflict (in-game or real life). What was the outcome? <span class="req">*</span></label><textarea id="conflict" rows="4" placeholder="Brief example..."></textarea></div>
+      <div class="f"><label>What does good moderation look like to you? <span class="req">*</span></label><textarea id="goodmod" rows="4" placeholder="Your philosophy on fair, effective moderation..."></textarea></div>
+    </div>
+
+    <!-- STEP 3: Rulebook -->
+    <div class="step" id="s3">
+      <p class="sec">Rulebook knowledge</p>
+      <p style="font-size:13px;color:rgba(150,200,255,0.6);margin-bottom:1rem">Answer using the BR:RP in-game guidelines (sections 2.01–2.25).</p>
+      <div class="f"><label>1. A player kills another without any prior RP interaction. Name the section number and rule. <span class="req">*</span></label><textarea id="q1" rows="2" placeholder="Section # — Rule name..."></textarea></div>
+      <div class="f"><label>2. A player uses Discord VC info to find someone's IC hideout. What rule is broken and why? <span class="req">*</span></label><textarea id="q2" rows="3" placeholder="Rule name, section, explanation..."></textarea></div>
+      <div class="f"><label>3. What is the New-Life Rule (NLR) and what must a player do after dying? <span class="req">*</span></label><textarea id="q3" rows="3" placeholder="Explain NLR in your own words..."></textarea></div>
+      <div class="f"><label>4. During peacetime, a civilian refuses to comply with an LEO. What must the officer do, and what must they NOT do? <span class="req">*</span></label><textarea id="q4" rows="3" placeholder="Required and prohibited actions..."></textarea></div>
+      <div class="f"><label>5. Write a correctly formatted moderation action (per section 2.04) for a VDM offense. <span class="req">*</span></label><textarea id="q5" rows="2" placeholder="e.g. 2.XX Rule Name - description..."></textarea></div>
+      <div class="f"><label>6. List all agencies and their jurisdiction levels (local, county, statewide, nationwide). <span class="req">*</span></label><textarea id="q6" rows="5" placeholder="Agency | Jurisdiction&#10;e.g. BRPD | Local"></textarea></div>
+      <div class="f"><label>7. What does section 2.22 prohibit, and what must officers do before jailing a suspect? <span class="req">*</span></label><textarea id="q7" rows="3" placeholder="Prohibited actions + required steps..."></textarea></div>
+      <div class="f"><label>8. Under section 2.17 (LEVFP), when may an officer discharge a firearm at a vehicle? <span class="req">*</span></label><textarea id="q8" rows="2" placeholder="Conditions for lawful vehicle fire..."></textarea></div>
+    </div>
+
+    <!-- STEP 4: Scenarios -->
+    <div class="step" id="s4">
+      <p class="sec">Scenario responses</p>
+      <p style="font-size:13px;color:rgba(150,200,255,0.6);margin-bottom:1rem">Respond step-by-step as a DOM staff member. Reference section numbers where applicable.</p>
+      <div class="f"><label>Scenario A: A player !mod's you about RDM. You arrive and the accused ignores you and continues. Walk through every step. <span class="req">*</span></label><textarea id="sc1" rows="6" placeholder="Step-by-step response..."></textarea></div>
+      <div class="f"><label>Scenario B: Two players argue in chat — one uses a slur, the other threatens to dox them. What do you do? What sections apply? <span class="req">*</span></label><textarea id="sc2" rows="5" placeholder="Actions + section references..."></textarea></div>
+      <div class="f"><label>Scenario C: A BRPD officer is driving far outside city limits and ignores your first warning. What rule applies and what steps do you take? <span class="req">*</span></label><textarea id="sc3" rows="5" placeholder="Rule + enforcement steps..."></textarea></div>
+      <div class="f"><label>Scenario D: A player files a false !mod to lure you so their friend can attack you. How do you handle both players? <span class="req">*</span></label><textarea id="sc4" rows="5" placeholder="How you handle each player + section reference..."></textarea></div>
+      <div class="f"><label>Scenario E: During peacetime, a firefight breaks out between two civilians. Multiple players are reporting it. What do you do? <span class="req">*</span></label><textarea id="sc5" rows="4" placeholder="Your peacetime response..."></textarea></div>
+    </div>
+
+    <!-- STEP 5: Final -->
+    <div class="step" id="s5">
+      <p class="sec">Final questions & agreement</p>
+      <div class="f"><label>Do you have family or friends currently on the BR:RP staff team? <span class="req">*</span></label>
+        <div class="rg">
+          <label><input type="radio" name="fam" value="No"> No</label>
+          <label><input type="radio" name="fam" value="Yes — disclosed for review"> Yes — I understand this will be disclosed and reviewed</label>
+        </div>
+      </div>
+      <div class="f"><label>Are you currently staff in any other active ER:LC server? <span class="req">*</span></label>
+        <div class="rg">
+          <label><input type="radio" name="otherstaff" value="No"> No</label>
+          <label><input type="radio" name="otherstaff" value="Yes"> Yes — please specify below</label>
+        </div>
+      </div>
+      <div class="f"><label>If yes, which server(s)?</label><input type="text" id="otherservers" placeholder="Server name(s)..."></div>
+      <div class="f"><label>How did you hear about this opening? <span class="req">*</span></label>
+        <select id="referral"><option value="">Select...</option><option>Discord announcement</option><option>Referred by a staff member</option><option>In-game notice</option><option>Friend/community member</option><option>Other</option></select>
+      </div>
+      <div class="f"><label>Anything else you want BR:RP leadership to know?</label><textarea id="extra" rows="3" placeholder="Optional..."></textarea></div>
+      <div class="notice">By submitting this application you confirm: (1) all information is accurate and truthful, (2) you have read and understood the BR:RP in-game guidelines sections 2.01–2.25, (3) you agree to uphold all server rules if accepted, and (4) you understand that misrepresentation results in immediate removal.</div>
+      <div class="f" style="margin-top:14px">
+        <div class="rg">
+          <label><input type="checkbox" id="ag1"> I confirm all information is truthful <span class="req">*</span></label>
+          <label><input type="checkbox" id="ag2"> I have fully read the BR:RP guidelines <span class="req">*</span></label>
+          <label><input type="checkbox" id="ag3"> I agree to uphold all rules if accepted <span class="req">*</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Submitted -->
+    <div class="submitted" id="submitted">
+      <div class="check-circle">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M5 12l5 5L20 7" stroke="#34d399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2>Application submitted!</h2>
+      <p id="submit-sub">Your application has been sent to the BR:RP Discord. Leadership will review and reach out via Discord.</p>
+      <div class="discord-preview" id="discord-preview"></div>
+      <div class="copy-row">
+        <button onclick="copyPreview()">Copy preview text</button>
+        <button onclick="location.reload()">New application</button>
+      </div>
+    </div>
+
+    <div class="nav" id="nav">
+      <button class="btn btn-secondary" id="back-btn" onclick="back()" style="display:none">← Back</button>
+      <button class="btn btn-primary" id="next-btn" onclick="next()">Next →</button>
+    </div>
+
+  </div>
+    </div><!-- end #form-content -->
+</div>
+
+<script>
+/* === BUBBLE SYSTEM === */
+const bubbleContainer = document.getElementById('bubbles');
+const BUBBLE_COUNT = 22;
+
+function createBubble() {
+  const b = document.createElement('div');
+  b.className = 'bubble';
+  const size = 8 + Math.random() * 40;
+  const left = Math.random() * 100;
+  const dur = 8 + Math.random() * 18;
+  const delay = Math.random() * 20;
+  const drift = (Math.random() - 0.5) * 120;
+  const endScale = 0.6 + Math.random() * 0.8;
+  b.style.cssText = `
+    width:${size}px;height:${size}px;
+    left:${left}%;bottom:-${size + 20}px;
+    --drift:${drift}px;--end-scale:${endScale};
+    animation-duration:${dur}s;
+    animation-delay:${delay}s;
+    opacity:0;
+  `;
+  bubbleContainer.appendChild(b);
+  setTimeout(() => b.remove(), (dur + delay) * 1000);
+}
+
+function createBubbleAt(x, y) {
+  const count = 5 + Math.floor(Math.random() * 5);
+  for (let i = 0; i < count; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = 6 + Math.random() * 28;
+    const dur = 2.5 + Math.random() * 3.5;
+    const drift = (Math.random() - 0.5) * 160;
+    const endScale = 0.3 + Math.random() * 0.7;
+    const startDelay = Math.random() * 0.3;
+    const leftPct = (x / window.innerWidth) * 100 + (Math.random() - 0.5) * 4;
+    const bottomPx = window.innerHeight - y + (Math.random() - 0.5) * 20;
+    b.style.cssText = `width:${size}px;height:${size}px;left:${leftPct}%;bottom:${bottomPx}px;--drift:${drift}px;--end-scale:${endScale};animation-duration:${dur}s;animation-delay:${startDelay}s;opacity:0;`;
+    bubbleContainer.appendChild(b);
+    setTimeout(() => b.remove(), (dur + startDelay + 0.5) * 1000);
+  }
+}
+
+function spawnBubbles() {
+  for (let i = 0; i < BUBBLE_COUNT; i++) createBubble();
+}
+spawnBubbles();
+setInterval(() => createBubble(), 900);
+
+document.addEventListener('change', e => {
+  const t = e.target;
+  if (t.type === 'radio' || t.type === 'checkbox') {
+    const rect = t.getBoundingClientRect();
+    createBubbleAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  }
+});
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.btn');
+  if (btn) {
+    const rect = btn.getBoundingClientRect();
+    createBubbleAt(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  }
+});
+
+/* === FORM LOGIC === */
+const TOTAL = 6;
+const STEP_NAMES = ['Personal','Experience','Motivation','Rulebook','Scenarios','Final'];
+const WEBHOOK_URL = 'https://discord.com/api/webhooks/1501036622010126558/8m9qfEPxqTWG2w7lLCIXH_w_jfIYnwID_95CicOGpEKYObabxdxTJ9ro2hgjSJbt_umO';
+let cur = 0;
+
+function buildProg(){
+  const lb=document.getElementById('prog-labels');
+  const pb=document.getElementById('prog-bar');
+  lb.innerHTML=''; pb.innerHTML='';
+  for(let i=0;i<TOTAL;i++){
+    const l=document.createElement('span');
+    l.className='prog-label'+(i<cur?' done':i===cur?' act':'');
+    l.textContent=STEP_NAMES[i];
+    lb.appendChild(l);
+    const p=document.createElement('div');
+    p.className='pip'+(i<cur?' done':i===cur?' act':'');
+    pb.appendChild(p);
+  }
+}
+
+function showErr(m){const e=document.getElementById('err-box');e.textContent=m;e.style.display='block';e.scrollIntoView({behavior:'smooth',block:'nearest'});}
+function clearErr(){document.getElementById('err-box').style.display='none';}
+function getChecked(cls){return[...document.querySelectorAll('.'+cls+':checked')].map(e=>e.value);}
+function v(id){return document.getElementById(id)?.value.trim()||'';}
+function r(name){return document.querySelector(`input[name=${name}]:checked`)?.value||'';}
+
+function val(n){
+  if(n===0){
+    if(!v('roblox')) return 'Roblox username is required.';
+    if(!v('robloxid')) return 'Roblox user ID is required.';
+    if(!v('discord')) return 'Discord tag is required.';
+    if(!document.getElementById('age').value) return 'Age is required.';
+    if(!v('tz')) return 'Please select your timezone.';
+    if(!v('hours')) return 'Please select your weekly availability.';
+    if(!getChecked('day').length) return 'Please select at least one active day.';
+    if(!r('readrules')) return 'Please confirm your rulebook status.';
+  }
+  if(n===1){
+    if(!r('prevstaff')) return 'Please answer the prior staff question.';
+    if(!r('punished')) return 'Please answer the punishment history question.';
+    if(!v('tenure')) return 'Please select your membership duration.';
+    if(!getChecked('role').length) return 'Please select at least one in-game role.';
+  }
+  if(n===2){
+    for(const id of ['why','qualities','disagree','conflict','goodmod'])
+      if(!v(id)) return 'Please answer all questions in this section.';
+  }
+  if(n===3){
+    for(const id of ['q1','q2','q3','q4','q5','q6','q7','q8'])
+      if(!v(id)) return 'Please answer all rulebook questions.';
+  }
+  if(n===4){
+    for(const id of ['sc1','sc2','sc3','sc4','sc5'])
+      if(!v(id)) return 'Please answer all scenario questions.';
+  }
+  if(n===5){
+    if(!r('fam')) return 'Please answer the family/friends question.';
+    if(!r('otherstaff')) return 'Please answer the other server staff question.';
+    if(!v('referral')) return 'Please select how you heard about this opening.';
+    if(!document.getElementById('ag1').checked||!document.getElementById('ag2').checked||!document.getElementById('ag3').checked)
+      return 'You must check all three agreement boxes to submit.';
+  }
+  return null;
+}
+
+function next(){
+  const err=val(cur);
+  if(err){showErr(err);return;}
+  clearErr();
+  if(cur===TOTAL-1){submitApp();return;}
+  document.getElementById('s'+cur).classList.remove('active');
+  cur++;
+  document.getElementById('s'+cur).classList.add('active');
+  buildProg();
+  document.getElementById('back-btn').style.display='block';
+  document.getElementById('next-btn').textContent=cur===TOTAL-1?'Submit Application ✓':'Next →';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function back(){
+  if(cur===0)return;
+  document.getElementById('s'+cur).classList.remove('active');
+  cur--;
+  document.getElementById('s'+cur).classList.add('active');
+  buildProg();
+  document.getElementById('back-btn').style.display=cur===0?'none':'block';
+  document.getElementById('next-btn').textContent='Next →';
+  clearErr();
+}
+
+function buildApp(){
+  return {
+    roblox_username: v('roblox'),
+    roblox_id: v('robloxid'),
+    discord: v('discord'),
+    age: document.getElementById('age').value,
+    timezone: v('tz'),
+    weekly_hours: v('hours'),
+    active_days: getChecked('day').join(', '),
+    rulebook_read: r('readrules'),
+    prior_staff: r('prevstaff'),
+    prior_details: v('prevdetail'),
+    punishment_history: r('punished'),
+    punishment_details: v('punishdetail'),
+    membership_duration: v('tenure'),
+    primary_roles: getChecked('role').join(', '),
+    why_dom: v('why'),
+    qualities: v('qualities'),
+    disagree_with_rule: v('disagree'),
+    conflict_resolution: v('conflict'),
+    moderation_philosophy: v('goodmod'),
+    q1_rdm: v('q1'),
+    q2_metagaming: v('q2'),
+    q3_nlr: v('q3'),
+    q4_peacetime: v('q4'),
+    q5_mod_format: v('q5'),
+    q6_jurisdictions: v('q6'),
+    q7_arresting_process: v('q7'),
+    q8_levfp: v('q8'),
+    scenario_a: v('sc1'),
+    scenario_b: v('sc2'),
+    scenario_c: v('sc3'),
+    scenario_d: v('sc4'),
+    scenario_e: v('sc5'),
+    family_on_staff: r('fam'),
+    other_server_staff: r('otherstaff'),
+    other_servers: v('otherservers'),
+    referral_source: v('referral'),
+    additional_info: v('extra'),
+    submitted_at: new Date().toISOString()
+  };
+}
+
+function trunc(str, n=300){return str&&str.length>n?str.slice(0,n)+'…':str||'—';}
+
+function buildEmbeds(app){
+  return [
+    {
+      title: '📋 New DOM Staff Application',
+      color: 0x5865F2,
+      description: `A new application has been submitted to the BR:RP Department of Moderation.`,
+      fields: [
+        {name:'👤 Roblox Username', value: app.roblox_username, inline:true},
+        {name:'🆔 Roblox ID', value: app.roblox_id, inline:true},
+        {name:'💬 Discord', value: app.discord, inline:true},
+        {name:'🎂 Age', value: app.age, inline:true},
+        {name:'🌐 Timezone', value: app.timezone, inline:true},
+        {name:'⏱ Weekly Hours', value: app.weekly_hours, inline:true},
+        {name:'📅 Active Days', value: app.active_days||'—'},
+        {name:'📖 Rulebook Read', value: app.rulebook_read},
+      ],
+      footer:{text:'BR:RP DOM Application System'},
+      timestamp: new Date().toISOString()
+    },
+    {
+      title: '🗂 Experience & Background',
+      color: 0x5865F2,
+      fields: [
+        {name:'Prior Staff', value: app.prior_staff, inline:true},
+        {name:'Duration in BR:RP', value: app.membership_duration, inline:true},
+        {name:'Punishment History', value: app.punishment_history, inline:true},
+        {name:'Primary Roles', value: app.primary_roles||'—'},
+        {name:'Prior Details', value: trunc(app.prior_details)||'N/A'},
+        {name:'Punishment Details', value: trunc(app.punishment_details)||'N/A'},
+      ]
+    },
+    {
+      title: '💡 Motivation & Qualities',
+      color: 0x5865F2,
+      fields: [
+        {name:'Why DOM?', value: trunc(app.why_dom)},
+        {name:'Qualities', value: trunc(app.qualities)},
+        {name:'Disagreeing with a rule', value: trunc(app.disagree_with_rule)},
+        {name:'Conflict resolution example', value: trunc(app.conflict_resolution)},
+        {name:'Moderation philosophy', value: trunc(app.moderation_philosophy)},
+      ]
+    },
+    {
+      title: '📚 Rulebook Knowledge',
+      color: 0x5865F2,
+      fields: [
+        {name:'Q1 — RDM (section + name)', value: trunc(app.q1_rdm)},
+        {name:'Q2 — Metagaming', value: trunc(app.q2_metagaming)},
+        {name:'Q3 — NLR', value: trunc(app.q3_nlr)},
+        {name:'Q4 — Peacetime compliance', value: trunc(app.q4_peacetime)},
+        {name:'Q5 — Mod format example', value: trunc(app.q5_mod_format)},
+        {name:'Q6 — Jurisdictions', value: trunc(app.q6_jurisdictions)},
+        {name:'Q7 — Arresting process (2.22)', value: trunc(app.q7_arresting_process)},
+        {name:'Q8 — LEVFP (2.17)', value: trunc(app.q8_levfp)},
+      ]
+    },
+    {
+      title: '🎭 Scenario Responses',
+      color: 0x5865F2,
+      fields: [
+        {name:'Scenario A — RDM non-compliance', value: trunc(app.scenario_a)},
+        {name:'Scenario B — Chat harassment', value: trunc(app.scenario_b)},
+        {name:'Scenario C — Jurisdiction violation', value: trunc(app.scenario_c)},
+        {name:'Scenario D — False !mod summon', value: trunc(app.scenario_d)},
+        {name:'Scenario E — Peacetime breach', value: trunc(app.scenario_e)},
+      ]
+    },
+    {
+      title: '✅ Final Info',
+      color: 0x3ba55d,
+      fields: [
+        {name:'Family/friends on staff?', value: app.family_on_staff, inline:true},
+        {name:'Staff elsewhere?', value: app.other_server_staff, inline:true},
+        {name:'Other servers', value: app.other_servers||'N/A', inline:true},
+        {name:'Referral source', value: app.referral_source},
+        {name:'Additional info', value: trunc(app.additional_info)||'None provided'},
+      ],
+      footer:{text:'BR:RP DOM Application System • All agreements confirmed'},
+      timestamp: new Date().toISOString()
+    }
+  ];
+}
+
+async function sendToDiscord(app){
+  const url = WEBHOOK_URL;
+  if(!url) return {ok:false, err:'Webhook URL not configured.'};
+
+  const embeds = buildEmbeds(app);
+  const chunks = [embeds.slice(0,3), embeds.slice(3)];
+
+  for(const chunk of chunks){
+    const res = await fetch(url, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        username: 'BR:RP Applications',
+        avatar_url: 'https://cdn.discordapp.com/embed/avatars/0.png',
+        embeds: chunk
+      })
+    });
+    if(!res.ok){
+      const txt = await res.text().catch(()=>'');
+      return {ok:false, err:`Discord error ${res.status}: ${txt.slice(0,100)}`};
+    }
+  }
+  return {ok:true};
+}
+
+async function submitApp(){
+  const btn = document.getElementById('next-btn');
+  btn.disabled=true;
+  btn.textContent='Sending…';
+
+  const app = buildApp();
+  window._app = app;
+
+  const result = await sendToDiscord(app);
+
+  document.querySelectorAll('.step').forEach(s=>s.style.display='none');
+  document.getElementById('nav').style.display='none';
+  document.getElementById('submitted').style.display='block';
+
+  if(result.ok){
+    document.getElementById('submit-sub').textContent='Your application has been sent to the BR:RP Discord. Leadership will review and reach out via Discord.';
+  } else {
+    document.getElementById('submit-sub').innerHTML=`<span style="color:#f87171">⚠ Could not reach Discord: ${result.err}</span><br><span style="color:rgba(150,200,255,0.6)">Your application is shown below — copy and submit it manually.</span>`;
+  }
+
+  const preview = buildEmbeds(app).map(e=>{
+    let out = `\n═══ ${e.title} ═══\n`;
+    if(e.description) out+=e.description+'\n';
+    (e.fields||[]).forEach(f=>out+=`\n▸ ${f.name}\n  ${f.value}\n`);
+    return out;
+  }).join('\n');
+
+  document.getElementById('discord-preview').textContent = preview;
+}
+
+function copyPreview(){
+  navigator.clipboard.writeText(document.getElementById('discord-preview').textContent);
+  const btns = document.querySelectorAll('.copy-row button');
+  btns[0].textContent='Copied!';
+  setTimeout(()=>btns[0].textContent='Copy preview text',1500);
+}
+
+buildProg();
+
+/* === APPLICATION STATUS CHECK (cloud-synced) === */
+(async function checkApplicationStatus(){
+  const BIN_ID  = '6839f1b68a456b796682bfc4';
+  const BIN_KEY = '$2a$10$9HJjHDPSNuFpPBKHl7dreOXnz5k.oBU7GWxOjlz0dIUU7P3OBRuUO';
+  try {
+    const res  = await fetch(`https://api.jsonbin.io/v3/b/${BIN_ID}/latest`, {
+      headers: { 'X-Master-Key': BIN_KEY }
+    });
+    const data = await res.json();
+    const status = data?.record?.status;
+    if(status === 'closed'){
+      document.getElementById('closed-banner').style.display = 'block';
+      document.getElementById('form-content').style.display  = 'none';
+    }
+  } catch(e) {
+    // If cloud unreachable, default to showing the form (fail open)
+    console.warn('Could not fetch application status:', e);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BR:RP | Management Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;background:#0a1628;}
+
+  /* === BEACH BACKGROUND (same as application) === */
+  #beach-bg{position:fixed;inset:0;z-index:0;overflow:hidden;}
+  .sky{position:absolute;inset:0;background:linear-gradient(180deg,#0d1b3e 0%,#1a3560 20%,#2a5298 45%,#3d7cc9 60%,#7fb3e8 75%,#b8d9f5 88%,#d4eaf8 100%);}
+  .sun{position:absolute;top:12%;right:18%;width:80px;height:80px;background:radial-gradient(circle,#fff9c4 0%,#ffdc6e 40%,#f9a825 70%,transparent 100%);border-radius:50%;box-shadow:0 0 60px 30px rgba(255,220,80,0.3),0 0 120px 60px rgba(255,200,50,0.1);animation:sunPulse 4s ease-in-out infinite;}
+  @keyframes sunPulse{0%,100%{box-shadow:0 0 60px 30px rgba(255,220,80,0.3),0 0 120px 60px rgba(255,200,50,0.1)}50%{box-shadow:0 0 80px 40px rgba(255,220,80,0.4),0 0 160px 80px rgba(255,200,50,0.15)}}
+  .ocean{position:absolute;bottom:0;left:0;right:0;height:45%;background:linear-gradient(180deg,#1565c0 0%,#1976d2 15%,#0d47a1 35%,#0a3880 60%,#062060 100%);overflow:hidden;}
+  .wave-wrap{position:absolute;top:0;left:0;right:0;height:100%;overflow:hidden;}
+  .wave{position:absolute;left:-50%;width:200%;border-radius:43%;animation:waveRoll linear infinite;}
+  .wave-1{top:-20px;height:60px;background:rgba(100,181,246,0.25);animation-duration:7s;}
+  .wave-2{top:-10px;height:50px;background:rgba(129,212,250,0.15);animation-duration:10s;animation-delay:-3s;}
+  @keyframes waveRoll{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .sand{position:absolute;bottom:0;left:0;right:0;height:22%;background:linear-gradient(180deg,#e8d5a3 0%,#d4b483 40%,#c8a870 100%);}
+
+  /* === LAYOUT === */
+  .wrap{position:relative;z-index:2;max-width:520px;margin:0 auto;padding:2.5rem 1.5rem 4rem;}
+
+  /* === GLASS CARD === */
+  .glass-card{background:rgba(5,20,50,0.82);backdrop-filter:blur(24px) saturate(1.4);-webkit-backdrop-filter:blur(24px) saturate(1.4);border:1px solid rgba(100,180,255,0.2);border-radius:24px;padding:2.5rem;box-shadow:0 8px 32px rgba(0,0,30,0.5),0 2px 8px rgba(0,50,150,0.2),inset 0 1px 0 rgba(255,255,255,0.08);}
+
+  /* === HEADER === */
+  .header{text-align:center;margin-bottom:2rem;}
+  .logo-ring{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,#c0392b,#8e1c1c);border:2px solid rgba(255,100,100,0.4);font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;margin-bottom:1rem;box-shadow:0 0 30px rgba(192,57,43,0.5);position:relative;}
+  .logo-ring::after{content:'';position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(255,100,100,0.2);animation:ringPulse 3s ease-in-out infinite;}
+  @keyframes ringPulse{0%,100%{transform:scale(1);opacity:0.5}50%{transform:scale(1.08);opacity:1}}
+  .header h1{font-family:'Playfair Display',serif;font-size:26px;font-weight:700;color:#fff;letter-spacing:-0.02em;margin-bottom:4px;text-shadow:0 2px 20px rgba(255,100,80,0.4);}
+  .header .subtitle{font-size:12px;color:rgba(255,180,160,0.8);letter-spacing:0.12em;text-transform:uppercase;font-weight:400;}
+
+  /* === LOGIN SCREEN === */
+  #login-screen{}
+  .f{margin-bottom:16px;}
+  .f label{font-size:13px;color:rgba(180,220,255,0.85);display:block;margin-bottom:6px;font-weight:300;}
+  .f input{width:100%;background:rgba(10,30,70,0.6);border:1px solid rgba(100,170,255,0.2);border-radius:10px;padding:10px 14px;font-size:14px;color:#e8f4ff;outline:none;font-family:'DM Sans',sans-serif;transition:border .2s,box-shadow .2s;}
+  .f input:focus{border-color:rgba(96,165,250,0.6);background:rgba(15,40,90,0.7);box-shadow:0 0 0 3px rgba(96,165,250,0.12);}
+  .f input::placeholder{color:rgba(120,170,220,0.35);}
+
+  .err-box{display:none;padding:11px 15px;background:rgba(248,113,113,0.12);border:1px solid rgba(248,113,113,0.4);border-radius:10px;font-size:13px;color:#fca5a5;margin-bottom:1rem;}
+
+  .btn{width:100%;padding:13px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;border:none;transition:all .2s;font-family:'DM Sans',sans-serif;letter-spacing:0.02em;}
+  .btn-red{background:linear-gradient(135deg,#c0392b,#922b21);color:#fff;box-shadow:0 4px 20px rgba(192,57,43,0.4);border:1px solid rgba(255,100,80,0.3);}
+  .btn-red:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(192,57,43,0.55);}
+  .btn-red:active{transform:translateY(0);}
+
+  /* === PANEL SCREEN === */
+  #panel-screen{display:none;}
+
+  .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(96,165,250,0.3),transparent);margin:1.5rem 0;}
+
+  .sec{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.14em;color:#60a5fa;margin:1.5rem 0 1rem;padding-bottom:8px;border-bottom:1px solid rgba(96,165,250,0.2);display:flex;align-items:center;gap:8px;}
+  .sec::before{content:'';display:inline-block;width:3px;height:12px;background:#60a5fa;border-radius:2px;}
+
+  /* === STATUS CARD === */
+  .status-card{border-radius:16px;padding:1.5rem;text-align:center;margin-bottom:1.5rem;transition:all .4s;}
+  .status-card.open{background:rgba(16,185,129,0.1);border:1px solid rgba(52,211,153,0.35);}
+  .status-card.closed{background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.35);}
+  .status-icon{font-size:36px;margin-bottom:8px;}
+  .status-label{font-size:11px;text-transform:uppercase;letter-spacing:0.12em;font-weight:500;margin-bottom:4px;}
+  .status-card.open .status-label{color:rgba(52,211,153,0.8);}
+  .status-card.closed .status-label{color:rgba(248,113,113,0.8);}
+  .status-value{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:#fff;}
+  .status-time{font-size:11px;color:rgba(150,200,255,0.5);margin-top:6px;}
+
+  /* === TOGGLE BUTTON === */
+  .toggle-row{display:flex;gap:12px;margin-bottom:1.5rem;}
+  .btn-open{flex:1;padding:13px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;background:linear-gradient(135deg,#059669,#047857);color:#fff;box-shadow:0 4px 20px rgba(5,150,105,0.35);border:1px solid rgba(52,211,153,0.3);transition:all .2s;}
+  .btn-open:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(5,150,105,0.5);}
+  .btn-close{flex:1;padding:13px;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;background:linear-gradient(135deg,#c0392b,#922b21);color:#fff;box-shadow:0 4px 20px rgba(192,57,43,0.35);border:1px solid rgba(248,113,113,0.3);transition:all .2s;}
+  .btn-close:hover{transform:translateY(-1px);box-shadow:0 6px 28px rgba(192,57,43,0.5);}
+  .btn-open:disabled,.btn-close:disabled{opacity:0.35;cursor:not-allowed;transform:none;box-shadow:none;}
+
+  /* === REASON FIELD === */
+  .f textarea{width:100%;background:rgba(10,30,70,0.6);border:1px solid rgba(100,170,255,0.2);border-radius:10px;padding:10px 14px;font-size:13px;color:#e8f4ff;outline:none;font-family:'DM Sans',sans-serif;resize:vertical;line-height:1.7;transition:border .2s;}
+  .f textarea:focus{border-color:rgba(96,165,250,0.6);background:rgba(15,40,90,0.7);box-shadow:0 0 0 3px rgba(96,165,250,0.12);}
+  .f textarea::placeholder{color:rgba(120,170,220,0.35);}
+
+  /* === LOG === */
+  .log-entry{padding:10px 14px;border-radius:10px;margin-bottom:8px;font-size:12px;line-height:1.6;border:1px solid;}
+  .log-entry.log-open{background:rgba(16,185,129,0.07);border-color:rgba(52,211,153,0.2);color:rgba(180,240,210,0.85);}
+  .log-entry.log-close{background:rgba(248,113,113,0.07);border-color:rgba(248,113,113,0.2);color:rgba(255,180,180,0.85);}
+  .log-meta{font-size:10px;opacity:0.55;margin-top:3px;}
+  .log-empty{font-size:13px;color:rgba(120,170,220,0.4);text-align:center;padding:1rem 0;}
+
+  .notice{padding:12px 14px;background:rgba(30,60,120,0.4);border:1px solid rgba(100,170,255,0.2);border-radius:10px;font-size:12px;color:rgba(170,210,255,0.65);line-height:1.7;}
+
+  .sign-out{display:block;width:100%;margin-top:1.5rem;padding:10px;border-radius:10px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid rgba(100,150,255,0.2);background:rgba(20,40,90,0.4);color:rgba(150,200,255,0.6);font-family:'DM Sans',sans-serif;transition:all .2s;}
+  .sign-out:hover{background:rgba(30,60,120,0.5);color:rgba(180,220,255,0.85);}
+
+  .toast{position:fixed;bottom:2rem;left:50%;transform:translateX(-50%) translateY(80px);background:rgba(10,25,60,0.95);border:1px solid rgba(100,180,255,0.3);border-radius:12px;padding:12px 24px;font-size:13px;color:#e8f4ff;backdrop-filter:blur(16px);transition:transform .3s ease;z-index:100;white-space:nowrap;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  @media(max-width:480px){.wrap{padding:1.5rem 1rem 3rem;}.glass-card{padding:1.5rem;}}
+</style>
+</head>
+<body>
+
+<div id="beach-bg">
+  <div class="sky"></div>
+  <div class="sun"></div>
+  <div class="ocean">
+    <div class="wave-wrap">
+      <div class="wave wave-1"></div>
+      <div class="wave wave-2"></div>
+    </div>
+  </div>
+  <div class="sand"></div>
+</div>
+
+<div class="wrap">
+  <div class="glass-card">
+
+    <div class="header">
+      <div class="logo-ring">⚙</div>
+      <h1>Management Panel</h1>
+      <div class="subtitle">BR:RP · Department of Moderation</div>
+    </div>
+
+    <!-- LOGIN SCREEN -->
+    <div id="login-screen">
+      <div class="sec">Management Access</div>
+      <div class="f">
+        <label>Management Password</label>
+        <input type="password" id="pw-input" placeholder="Enter password…" autocomplete="off">
+      </div>
+      <div class="err-box" id="login-err">Incorrect password. Please try again.</div>
+      <button class="btn btn-red" onclick="doLogin()">Sign In →</button>
+      <div style="margin-top:1.5rem;" class="notice">
+        🔒 This panel is restricted to management only. Unauthorised access is prohibited.
+      </div>
+    </div>
+
+    <!-- PANEL SCREEN -->
+    <div id="panel-screen">
+
+      <div class="sec">Application Status</div>
+
+      <div class="status-card" id="status-card">
+        <div class="status-icon" id="status-icon">✅</div>
+        <div class="status-label">Applications are currently</div>
+        <div class="status-value" id="status-value">OPEN</div>
+        <div class="status-time" id="status-time"></div>
+      </div>
+
+      <div class="f">
+        <label>Reason for change <span style="color:rgba(120,170,220,0.45);font-size:11px;">(optional — logged)</span></label>
+        <textarea id="reason-input" rows="2" placeholder="e.g. Closing for review period…"></textarea>
+      </div>
+
+      <div class="toggle-row">
+        <button class="btn-open" id="btn-open" onclick="setStatus('open')">✅ Open Applications</button>
+        <button class="btn-close" id="btn-close" onclick="setStatus('closed')">🔒 Close Applications</button>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="sec">Change Log</div>
+      <div id="log-container"></div>
+
+      <div class="divider"></div>
+
+      <div class="notice">
+        ☁️ Status is stored in the cloud via JSONBin.io and syncs instantly across all devices and users. Any change here will take effect for everyone within seconds.
+      </div>
+
+      <button class="sign-out" onclick="signOut()">↩ Sign Out</button>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // ─── CONFIG ───────────────────────────────────────────────────────────────
+  // SHA-256 hash of the management password (plain text never stored)
+  const PASSWORD_HASH = '9cecf8204517e27ea5c493759df33c8f55befe720927332a19d6bc48a1bfbb01';
+
+  // JSONBin.io — shared cloud storage (read/write from any device)
+  const BIN_ID   = '6839f1b68a456b796682bfc4';
+  const BIN_KEY  = '$2a$10$9HJjHDPSNuFpPBKHl7dreOXnz5k.oBU7GWxOjlz0dIUU7P3OBRuUO';
+  const BIN_URL  = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+  const HEADERS  = { 'Content-Type': 'application/json', 'X-Master-Key': BIN_KEY };
+  // ──────────────────────────────────────────────────────────────────────────
+
+  let loggedIn = false;
+  let _state   = null; // cached cloud state: { status, log[] }
+
+  // ─── LOGIN ────────────────────────────────────────────────────────────────
+  document.getElementById('pw-input').addEventListener('keydown', e => {
+    if(e.key === 'Enter') doLogin();
+    document.getElementById('login-err').style.display = 'none';
+  });
+
+  async function hashPassword(plain){
+    const encoded = new TextEncoder().encode(plain);
+    const buf     = await crypto.subtle.digest('SHA-256', encoded);
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+  }
+
+  async function doLogin(){
+    const val       = document.getElementById('pw-input').value;
+    const inputHash = await hashPassword(val);
+    if(inputHash !== PASSWORD_HASH){
+      document.getElementById('login-err').style.display = 'block';
+      document.getElementById('pw-input').value = '';
+      document.getElementById('pw-input').focus();
+      return;
+    }
+    loggedIn = true;
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('panel-screen').style.display = 'block';
+    document.getElementById('panel-screen').style.opacity = '0.4';
+    showToast('Loading…');
+    await loadState();
+    document.getElementById('panel-screen').style.opacity = '1';
+    renderPanel();
+  }
+
+  function signOut(){
+    loggedIn = false;
+    _state   = null;
+    document.getElementById('panel-screen').style.display  = 'none';
+    document.getElementById('login-screen').style.display  = 'block';
+    document.getElementById('pw-input').value = '';
+  }
+
+  // ─── CLOUD STATE ──────────────────────────────────────────────────────────
+  async function loadState(){
+    try {
+      const res  = await fetch(BIN_URL + '/latest', { headers: { 'X-Master-Key': BIN_KEY } });
+      const data = await res.json();
+      _state = data.record;
+      if(!_state || !_state.status) _state = { status: 'open', log: [] };
+    } catch(e) {
+      showToast('⚠ Could not reach cloud — check connection');
+      _state = { status: 'open', log: [] };
+    }
+  }
+
+  async function saveState(){
+    try {
+      await fetch(BIN_URL, {
+        method: 'PUT',
+        headers: HEADERS,
+        body: JSON.stringify(_state)
+      });
+    } catch(e) {
+      showToast('⚠ Save failed — check connection');
+    }
+  }
+
+  // ─── SET STATUS ───────────────────────────────────────────────────────────
+  async function setStatus(newStatus){
+    if(!loggedIn || !_state) return;
+    const reason = document.getElementById('reason-input').value.trim();
+    if(_state.status === newStatus){
+      showToast('Applications are already ' + newStatus.toUpperCase());
+      return;
+    }
+
+    // Disable buttons while saving
+    document.getElementById('btn-open').disabled  = true;
+    document.getElementById('btn-close').disabled = true;
+    showToast('Saving…');
+
+    _state.status = newStatus;
+    _state.log = _state.log || [];
+    _state.log.unshift({ status: newStatus, reason: reason || null, time: new Date().toISOString() });
+    if(_state.log.length > 50) _state.log.length = 50;
+
+    await saveState();
+
+    document.getElementById('reason-input').value = '';
+    renderPanel();
+    showToast('Applications set to ' + newStatus.toUpperCase() + ' ✓');
+  }
+
+  // ─── RENDER ───────────────────────────────────────────────────────────────
+  function renderPanel(){
+    if(!_state) return;
+    const { status, log } = _state;
+
+    const card  = document.getElementById('status-card');
+    const icon  = document.getElementById('status-icon');
+    const value = document.getElementById('status-value');
+    const time  = document.getElementById('status-time');
+
+    card.className    = 'status-card ' + status;
+    icon.textContent  = status === 'open' ? '✅' : '🔒';
+    value.textContent = status === 'open' ? 'OPEN' : 'CLOSED';
+
+    if(log && log.length > 0){
+      const d = new Date(log[0].time);
+      time.textContent = 'Last changed: ' + d.toLocaleString();
+    } else {
+      time.textContent = 'No changes recorded yet.';
+    }
+
+    document.getElementById('btn-open').disabled  = status === 'open';
+    document.getElementById('btn-close').disabled = status === 'closed';
+
+    const container = document.getElementById('log-container');
+    if(!log || log.length === 0){
+      container.innerHTML = '<div class="log-empty">No changes have been made yet.</div>';
+      return;
+    }
+    container.innerHTML = log.map(entry => {
+      const d    = new Date(entry.time);
+      const verb = entry.status === 'open' ? '✅ Opened applications' : '🔒 Closed applications';
+      const rsn  = entry.reason ? `<br><span style="opacity:.7">Reason: ${escHtml(entry.reason)}</span>` : '';
+      return `<div class="log-entry log-${entry.status}">${verb}${rsn}<div class="log-meta">${d.toLocaleString()}</div></div>`;
+    }).join('');
+  }
+
+  function escHtml(s){
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  // ─── TOAST ────────────────────────────────────────────────────────────────
+  let toastTimer;
+  function showToast(msg){
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+</script>
+</body>
+</html>
